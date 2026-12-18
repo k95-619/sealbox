@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6FZPNOHZbV5JtEhSFN4DN3o0ZhZoUm1GU8TxYv4lWCw=' 'sha256-pN8K1WpVOcTQYlLe8wBZNkAeBRmd+qF8pYZc+kKfNpw='; style-src 'sha256-iClX1T4JorkiJIECTcoitoNh7SpFCwIJc84F87V1+Xg='; connect-src 'none'; form-action 'none'">
+<title>SealBox | تشفير الملفات</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#f3f5f1;color:#162f32;font:16px/1.7 Tahoma,Arial,sans-serif}
+main,header{width:min(1080px,92%);margin:auto}
+header,.hero,strong,nav{display:flex;align-items:center;justify-content:space-between}
+header{direction:ltr;padding:20px 0;border-bottom:1px solid #d5dfda}
+strong{gap:9px;font:bold 25px Arial;letter-spacing:-1px}
+svg,header span,small,#status{color:#097363}
+header span,small{font-size:14px;font-weight:bold}
+.hero{padding:33px 0;gap:15px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(31px,4vw,48px);line-height:1.5}
+p,footer{color:#506667;font-size:15px}
+button{background:#09685e;color:white;border:none;border-radius:11px;font:bold 15px Tahoma,Arial;padding:15px 22px;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button:disabled{cursor:wait;opacity:.7}
+#demo{background:#153637;white-space:nowrap;color:#dbff9c}
+nav{gap:5px;margin-bottom:18px;background:#e3eae5;border-radius:15px;padding:5px}
+nav button{background:transparent;color:#345653;flex:1;padding:14px 2px}
+nav .active{background:white;box-shadow:0 2px 6px #1232}
+.grid{display:grid;grid-template-columns:1.85fr 1fr;gap:20px}
+article,aside{border-radius:20px;padding:30px;min-width:0}
+article{background:white;border:1px solid #dce4de}
+aside{background:#133737;color:white}
+aside small{color:#cbef8c}
+aside p{color:#c6dbd6;font-size:14px;margin:3px 0 20px}
+.flow{border-right:1px solid #60847d;margin:24px 6px 0;padding-right:22px}
+.flow b:before{content:"";display:inline-block;width:10px;height:10px;background:#c9f787;border-radius:50%;margin:0 -28px 0 18px}
+label{display:block;margin:17px 0;font-size:14px;font-weight:bold}
+input,textarea{margin-top:6px;width:100%;padding:13px;border:1px solid #c8d6d1;border-radius:9px;background:#f8faf8;font:16px Arial}
+input,code{direction:ltr}
+input::file-selector-button,.light{border:0;background:#d8eee7;color:#145648;padding:9px;border-radius:7px;cursor:pointer}
+code{display:block;overflow-wrap:anywhere;font-size:13px}
+#steps>div,#downloads{margin-top:14px;padding:13px;background:#eff6ee;border-radius:12px;overflow-wrap:anywhere}
+#status:not(:empty){margin-top:16px}
+#status.error{color:#aa3028}
+footer{text-align:center;padding:22px}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.hero{align-items:start;flex-direction:column;padding:20px 0}article,aside{padding:20px}nav button{font-size:12px}nav{gap:0}h2{font-size:21px}}
+#steps>div{padding:8px 12px;margin-top:8px} #steps p{font-size:14px} .hero{padding:16px 0} @media(max-width:740px){.hero button{display:none} .hero p{font-size:14px} .hero{padding:10px 0} article{padding:16px}}
+</style>
+<header><strong dir="ltr"><svg width="34" height="36" viewBox="0 0 34 36" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 2 32 9V26L17 34 2 26V9Z M2 9 17 17 32 9 M17 17V34 M10 6 25 13V21"/></svg> SealBox</strong><span>● &nbsp; تشغيل محلي</span></header>
+<main>
+<div class="hero"><div><small>مختبر التشفير الهجين</small><h1>ملف واحد، مفتاحان.</h1>
+<p>شفّر ملفك بالمفتاح العام للمستلم. يفتحه المستلم بمفتاحه الخاص وكلمة مروره.</p></div>
+<button id="demo">▷ &nbsp; إعادة العرض المباشر</button></div>
+<nav><button class="active">١ &nbsp; المفاتيح</button><button>٢ &nbsp; التشفير</button><button>٣ &nbsp; فك التشفير</button><button>المختبر</button></nav>
+<div class="grid">
+<article>
+<section><h2>إنشاء مفاتيح المستلم</h2><p>اختار عبارة مرور طويلة واحفظها. لو ضاعت، مش هتقدر تسترجع المفتاح الخاص.</p>
+<label>عبارة المرور · ١٢ حرفًا على الأقل<input id="pass" type="password" autocomplete="new-password"></label>
+<label>تأكيد عبارة المرور<input id="confirm" type="password" autocomplete="new-password"></label>
+<button id="create">إنشاء مفتاحين</button>
+<div id="downloads" hidden><p>نزّل الملفين وشارك المفتاح العام فقط. التنزيلات هنا مؤقتة لحد ما تقفل الصفحة.</p>
+<button id="pub" class="light">تنزيل العام .pub</button> <button id="priv" class="light">تنزيل الخاص .key</button>
+<p>بصمة المفتاح العام</p><code id="fp"></code></div></section>
+<section hidden><h2>تشفير ملف للمستلم</h2><p>طابق البصمة مع المستلم عبر قناة موثوقة قبل التشفير.</p>
+<label>المفتاح العام للمستلم (.pub)<input type="file" id="recipient"></label><code id="verify"></code>
+<label>الملف الأصلي · حتى 20 MiB<input type="file" id="original"></label>
+<button id="seal">تشفير وتنزيل الحزمة</button></section>
+<section hidden><h2>استرجاع الملف</h2><p>استخدم المفتاح الخاص المطابق. افتح الملفات الواردة من مصادر موثوقة فقط.</p>
+<label>الحزمة المشفّرة (.sbx)<input type="file" id="packet"></label>
+<label>المفتاح الخاص المحمي (.key)<input type="file" id="private"></label>
+<label>عبارة المرور<input id="secret" type="password" autocomplete="off"></label>
+<button id="open">فك التشفير وتنزيل الملف</button><code id="hash"></code></section>
+<section hidden><h2>هل نقدر نكتشف تغيير بت واحد؟</h2><p>التجربة بتستخدم مفاتيح مؤقتة منفصلة. هنشفّر الرسالة مرتين، ونغيّر بت في نسخة، ونجرب فتحها.</p>
+<label>رسالة التجربة<textarea id="message" rows="2" maxlength="2000">رسالة تجريبية لاختبار التشفير وسلامة البيانات.</textarea></label>
+<button id="run">تشغيل التجربة</button><div id="steps" aria-live="polite"></div></section>
+<div role="status" id="status"></div>
+</article>
+<aside><small>مسار البيانات</small>
+<div class="flow"><b>المفتاح الخاص</b><p>عبارة المرور وملح عشوائي يولّدان مفتاح حماية باستخدام PBKDF2.</p>
+<b>محتوى الملف</b><p>يشفّر AES-256-GCM الاسم والمحتوى بمفتاح جديد لكل حزمة.</p>
+<b>مفتاح الملف</b><p>يغلّف RSA-OAEP المفتاح باستخدام المفتاح العام للمستلم.</p>
+<b>التحقق عند الفتح</b><p>يراجع GCM سلامة البيانات قبل إتاحة الملف.</p></div></aside></div>
+<footer>مشروع تعليمي • لا يثبت هوية المرسل • استخدم ملفات تجريبية فقط</footer>
+</main><script>'use strict';
+// All cryptographic primitives are provided by the browser.
+const Box = (() => {
+  const api = crypto.subtle, enc = new TextEncoder();
+  const rsa = { name:'RSA-OAEP', hash:'SHA-256' };
+  const aes = { name:'AES-GCM', length:256 };
+  const random = n => crypto.getRandomValues(new Uint8Array(n));
+  function join(...parts) {
+    const out = new Uint8Array(parts.reduce((n,p)=>n+p.byteLength,0));
+    let offset=0;
+    for(const p of parts){out.set(new Uint8Array(p),offset); offset+=p.byteLength;}
+    return out;
+  }
+  function check(x){ if(!x) throw Error('Invalid data'); }
+  function header(bytes,magic,min){
+    check(bytes.length>=min && [...enc.encode(magic)].every((v,i)=>v===bytes[i]));
+  }
+  function gcm(iv,additionalData){return {name:'AES-GCM',iv,additionalData,tagLength:128};}
+  async function derive(password,salt){
+    const base=await api.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);
+    return api.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},base,aes,false,['encrypt','decrypt']);
+  }
+  async function keys(password){
+    check(password.length>=12);
+    const pair=await api.generateKey({...rsa,modulusLength:3072,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);
+    const pub=new Uint8Array(await api.exportKey('spki',pair.publicKey));
+    const salt=random(16), iv=random(12), h=join(enc.encode('KEY1'),salt,iv);
+    const raw=await api.exportKey('pkcs8',pair.privateKey);
+    const priv=join(h,await api.encrypt(gcm(iv,h),await derive(password,salt),raw));
+    return {pub,priv};
+  }
+  async function unlock(priv,password){
+    header(priv,'KEY1',49);
+    const key=await derive(password,priv.slice(4,20));
+    const raw=await api.decrypt(gcm(priv.slice(20,32),priv.slice(0,32)),key,priv.slice(32));
+    return api.importKey('pkcs8',raw,rsa,false,['decrypt']);
+  }
+  async function fingerprint(bytes){
+    return Array.from(new Uint8Array(await api.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  // Authenticate the fixed-width header and hide the filename inside the payload.
+  async function seal(pub,name,data){
+    const recipient=await api.importKey('spki',pub,rsa,false,['encrypt']);
+    check(recipient.algorithm.modulusLength===3072);
+    const session=await api.generateKey(aes,true,['encrypt']);
+    const wrapped=await api.encrypt(rsa,recipient,await api.exportKey('raw',session));
+    const iv=random(12), h=join(enc.encode('SBX1'),iv,wrapped);
+    const n=enc.encode(name);
+    check(n.length>0 && n.length<=1024);
+    const payload=join(new Uint8Array([n.length>>8,n.length&255]),n,data);
+    return join(h,await api.encrypt(gcm(iv,h),session,payload));
+  }
+  async function open(key,packet){
+    header(packet,'SBX1',419);
+    const raw=await api.decrypt(rsa,key,packet.slice(16,400));
+    check(raw.byteLength===32);
+    const session=await api.importKey('raw',raw,aes,false,['decrypt']);
+    const payload=new Uint8Array(await api.decrypt(gcm(packet.slice(4,16),packet.slice(0,400)),session,packet.slice(400)));
+    const size=payload[0]*256+payload[1];
+    check(size>0 && size<=1024 && size+2<=payload.length);
+    const name=new TextDecoder('utf-8',{fatal:true}).decode(payload.slice(2,2+size));
+    check(!/[\\/\x00-\x1f\u202a-\u202e]/.test(name) && name!=='.' && name!=='..');
+    return {name,data:payload.slice(2+size)};
+  }
+  return {keys,unlock,seal,open,fingerprint};
+})();
+</script><script>'use strict';
+const $=id=>document.getElementById(id);
+const tabs=[...document.querySelectorAll('nav button')];
+const panels=[...document.querySelectorAll('section')];
+const limit=20*1024*1024;
+function show(i){
+  tabs.forEach((b,j)=>b.classList.toggle('active',i===j));
+  panels.forEach((s,j)=>s.hidden=i!==j);
+  $('status').textContent='';
+  for(const id of ['secret','pass','confirm']) $(id).value='';
+}
+tabs.forEach((b,i)=>b.onclick=()=>show(i));
+function save(bytes,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+  a.download=name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+async function read(id,max=8192){
+  const file=$(id).files[0];
+  if(!file || file.size>max) throw Error();
+  return new Uint8Array(await file.arrayBuffer());
+}
+function action(id,work,failure){
+  $(id).onclick=async()=>{
+    const controls=document.querySelectorAll('button,input,textarea');
+    controls.forEach(x=>x.disabled=true);
+    const status=$('status');
+    status.className='';
+    status.textContent='جاري التنفيذ…';
+    try{status.textContent=await work();}
+    catch{status.textContent=failure;status.className='error';}
+    finally{controls.forEach(x=>x.disabled=false);}
+  };
+}
+action('create',async()=>{
+  const p=$('pass').value;
+  if(p.trim().length<12 || p!==$('confirm').value) throw Error();
+  const pair=await Box.keys(p);
+  $('pass').value=$('confirm').value='';
+  $('fp').textContent=await Box.fingerprint(pair.pub);
+  const prefix='seal-'+$('fp').textContent.slice(0,10);
+  $('pub').onclick=()=>save(pair.pub,prefix+'.pub');
+  $('priv').onclick=()=>save(pair.priv,prefix+'.key');
+  $('downloads').hidden=false;
+  return 'المفتاحان جاهزان للتنزيل.';
+},'راجع طول عبارة المرور وتطابقها وتأكد من دعم Web Crypto.');
+$('recipient').onchange=async()=>{
+  const current=$('recipient').files[0];
+  $('verify').textContent='';
+  try{
+    const fp=await Box.fingerprint(await read('recipient'));
+    if(current===$('recipient').files[0]) $('verify').textContent=fp;
+  }catch{$('verify').textContent='تعذرت قراءة المفتاح';}
+};
+action('seal',async()=>{
+  const pub=await read('recipient'), data=await read('original',limit);
+  const packet=await Box.seal(pub,$('original').files[0].name,data);
+  save(packet,'parcel.sbx');
+  return 'تم التشفير. ابعت حزمة parcel.sbx للمستلم.';
+},'راجع المفتاح العام وحجم الملف واختيار الملفين.');
+action('open',async()=>{
+  $('hash').textContent='';
+  const password=$('secret').value;
+  $('secret').value='';
+  const key=await Box.unlock(await read('private'),password);
+  const file=await Box.open(key,await read('packet',limit+1500));
+  $('hash').textContent='SHA-256  '+await Box.fingerprint(file.data);
+  save(file.data,file.name);
+  return 'تم التحقق من سلامة الملف واسترجاعه.';
+},'تعذر الفتح. راجع عبارة المرور والمفتاح والحزمة. لم يتم تنزيل أي محتوى.');
+function step(title,detail){
+  const el=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');
+  b.textContent=title;p.textContent=detail;el.append(b,p);$('steps').append(el);
+}
+action('run',async()=>{
+  $('steps').replaceChildren();
+  const msg=$('message').value;
+  if(!msg.trim()) throw Error();
+  const password=crypto.randomUUID();
+  const {pub,priv}=await Box.keys(password);
+  const key=await Box.unlock(priv,password);
+  const data=new TextEncoder().encode(msg);
+  const encrypt=()=>Box.seal(pub,'demo.txt',data);
+  const a=await encrypt(),b=await encrypt();
+  const digest=async x=>(await Box.fingerprint(x)).slice(0,16);
+  const x=await digest(a),y=await digest(b);
+  if(x===y) throw Error();
+  step('نفس الرسالة، حزمتان مختلفتان','بداية بصمتي SHA-256 للحزمتين  '+x+' / '+y);
+  const result=await Box.open(key,a);
+  const recovered=new TextDecoder().decode(result.data);
+  if(recovered!==msg) throw Error();
+  step('نجح استرجاع النص الأصلي',recovered);
+  const copy=a.slice();
+  copy[copy.length-17]^=1; // Last ciphertext byte before the 16-byte tag
+  try{await Box.open(key,copy);}
+  catch(e){
+    if(e.name!=='OperationError') throw e;
+    step('اتكشف التعديل','تغيّر بت واحد في النص المشفّر. فشل التحقق من وسم GCM ورُفضت النسخة.');
+    return 'نجحت التجربة بالكامل.';
+  }
+  throw Error();
+},'التجربة لم تكتمل. اكتب رسالة وشغّل المشروع في متصفح حديث.');
+$('demo').onclick=()=>{show(3);$('run').click();};
+if(!crypto.subtle) $('status').textContent='Web Crypto غير متاح. استخدم Chrome أو Edge على الكمبيوتر.';
+
+// Start with the live example on the hosted page.
+$("demo").click();
+</script></html>
